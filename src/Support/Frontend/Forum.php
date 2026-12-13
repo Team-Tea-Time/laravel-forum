@@ -15,7 +15,7 @@ class Forum
     {
         $alerts = Session::get('alerts', []);
 
-        $message = trans_choice("forum::{$transKey}", $transCount, $transParameters);
+        $message = trans_choice("forum::{$transKey}", $transCount, array_map('e', $transParameters));
 
         array_push($alerts, compact('type', 'message'));
 
