@@ -8,6 +8,7 @@ use TeamTeaTime\Forum\{
     Models\Category,
     Models\Thread,
     Support\Access\CategoryAccess,
+    Support\Access\ThreadAccess,
 };
 
 /**
@@ -82,19 +83,6 @@ class ThreadAuthorization
         return true;
     }
 
-    public static function bulkLock(User $user, array $threadIds): bool
-    {
-        $categories = CategoryAccess::getFilteredCategoryCollectionFor($user, $threadIds);
-
-        foreach ($categories as $category) {
-            if (!$user->can('lockThreads', $category)) {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
     public static function bulkMove(User $user, Collection $sourceCategories, Category $destinationCategory): bool
     {
         $accessibleCategoryIds = CategoryAccess::getFilteredIdsFor($user);
@@ -112,17 +100,14 @@ class ThreadAuthorization
         return true;
     }
 
+    public static function bulkLock(User $user, array $threadIds): bool
+    {
+        return ThreadAccess::canDoBulkAction($user, $threadIds, 'lockThreads');
+    }
+
     public static function bulkPin(User $user, array $threadIds): bool
     {
-        $categories = CategoryAccess::getFilteredCategoryCollectionFor($user, $threadIds);
-
-        foreach ($categories as $category) {
-            if (!$user->can('pinThreads', $category)) {
-                return false;
-            }
-        }
-
-        return true;
+        return ThreadAccess::canDoBulkAction($user, $threadIds, 'pinThreads');
     }
 
     public static function bulkRestore(User $user, array $threadIds): bool

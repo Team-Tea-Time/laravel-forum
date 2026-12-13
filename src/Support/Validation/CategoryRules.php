@@ -36,7 +36,7 @@ class CategoryRules
     public static function bulk(): array
     {
         return [
-            'categories' => ['required', 'array'],
+            'categories' => ['required', 'array', 'min:1'],
         ];
     }
 }

@@ -28,7 +28,7 @@ class PostRules
     public static function bulk(): array
     {
         return [
-            'posts' => ['required', 'array'],
+            'posts' => ['required', 'array', 'min:1'],
         ];
     }
 

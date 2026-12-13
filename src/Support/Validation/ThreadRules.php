@@ -36,7 +36,7 @@ class ThreadRules
     public static function bulk(): array
     {
         return [
-            'threads' => ['required', 'array'],
+            'threads' => ['required', 'array', 'min:1'],
         ];
     }
 

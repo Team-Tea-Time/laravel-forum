@@ -27,6 +27,10 @@ class CategoryAccess
             : null;
     }
 
+    /**
+     * @deprecated since 8.1.0. Use ThreadAccess::canDoBulkAction() for bulk authorization.
+     * @see ThreadAccess::canDoBulkAction()
+     */
     public static function getFilteredCategoryCollectionFor(User $user, array $threadIds): Collection
     {
         $query = Thread::whereIn('id', $threadIds);

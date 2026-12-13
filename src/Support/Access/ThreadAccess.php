@@ -6,6 +6,7 @@ use Illuminate\Foundation\Auth\User;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Gate;
 use TeamTeaTime\Forum\Models\Category;
+use TeamTeaTime\Forum\Models\Thread;
 
 /**
  * ThreadAccess provides utilities for retrieving thread data based on user authorisation.
@@ -38,5 +39,28 @@ class ThreadAccess
         }
 
         return $threadIds;
+    }
+
+    public static function canDoBulkAction(User $user, array $threadIds, string $ability): bool
+    {
+        $query = Thread::whereIn('id', $threadIds);
+
+        if ($user->can('viewTrashedThreads')) {
+            $query = $query->withTrashed();
+        }
+
+        $categoryIds = $query->select('category_id')->distinct()->pluck('category_id');
+        if ($categoryIds->isEmpty()) return false;
+
+        $accessibleCategoryIds = CategoryAccess::getFilteredIdsFor($user);
+        if ($accessibleCategoryIds->isEmpty()) return false;
+
+        foreach (Category::whereIn('id', $categoryIds)->get() as $category) {
+            if (!$accessibleCategoryIds->contains($category->id) || !$user->can($ability, $category)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 }
