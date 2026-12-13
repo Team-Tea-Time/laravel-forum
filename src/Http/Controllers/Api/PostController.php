@@ -26,15 +26,29 @@ class PostController extends BaseController
     public function indexByThread(Request $request): AnonymousResourceCollection|Response
     {
         $thread = $request->route('thread');
-        if (!$thread->category->isAccessibleTo($request->user())) {
+        $user = $request->user();
+
+        if (!$thread->isAccessibleTo($user)) {
             return $this->notFoundResponse();
         }
 
-        if ($thread->category->is_private) {
-            $this->authorize('view', $thread);
+        $postsQuery = $thread->posts();
+
+        if (!$user || !$user->can('approvePosts', $thread)) {
+            $postsQuery = $postsQuery->where(function ($query) use ($thread, $user) {
+                $query->approved();
+
+                if ($user) {
+                    $query->orWhere(function ($query) use ($thread, $user) {
+                        $query->where('thread_id', $thread->id)
+                            ->whereNull('approved_at')
+                            ->where('author_id', $user->getKey());
+                    });
+                }
+            });
         }
 
-        return $this->resourceClass::collection($thread->posts()->paginate());
+        return $this->resourceClass::collection($postsQuery->paginate());
     }
 
     public function search(SearchPosts $request): AnonymousResourceCollection
@@ -49,13 +63,8 @@ class PostController extends BaseController
         $posts = Post::recent()
             ->get()
             ->filter(function (Post $post) use ($request, $unreadOnly) {
-                return $post->thread->category->isAccessibleTo($request->user())
-                    && (!$unreadOnly || $post->thread->reader === null || $post->updatedSince($post->thread->reader))
-                    && (
-                        !$post->thread->category->is_private
-                        || $request->user()
-                        && $request->user()->can('view', $post->thread)
-                    );
+                return $post->isAccessibleTo($request->user())
+                    && (!$unreadOnly || $post->thread->reader === null || $post->updatedSince($post->thread->reader));
             });
 
         return $this->resourceClass::collection($posts);
@@ -69,12 +78,8 @@ class PostController extends BaseController
     public function fetch(Request $request): JsonResource|Response
     {
         $post = $request->route('post');
-        if (!$post->thread->category->isAccessibleTo($request->user())) {
+        if (!$post->isAccessibleTo($request->user())) {
             return $this->notFoundResponse();
-        }
-
-        if ($post->thread->category->is_private) {
-            $this->authorize('view', $post->thread);
         }
 
         return new $this->resourceClass($post);

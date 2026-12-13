@@ -13,7 +13,6 @@ use TeamTeaTime\Forum\{
     Http\Livewire\Traits\CreatesAlerts,
     Http\Livewire\Traits\UpdatesContent,
     Models\Thread,
-    Support\Access\CategoryAccess,
 };
 
 class UnreadThreads extends Component
@@ -26,11 +25,9 @@ class UnreadThreads extends Component
     {
         $threads = Thread::recent()->approved()->with('category', 'author', 'lastPost', 'lastPost.author', 'lastPost.thread');
 
-        $accessibleCategoryIds = CategoryAccess::getFilteredIdsFor($request->user());
-
-        return $threads->get()->filter(function ($thread) use ($request, $accessibleCategoryIds) {
+        return $threads->get()->filter(function ($thread) use ($request) {
             return $thread->userReadStatus !== null
-                && (!$thread->category->is_private || $request->user() && $accessibleCategoryIds->contains($thread->category_id) && $request->user()->can('view', $thread));
+                && $thread->isAccessibleTo($request->user());
         });
     }
 

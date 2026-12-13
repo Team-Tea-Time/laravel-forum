@@ -148,6 +148,10 @@ class Thread extends BaseModel
     {
         if (!$this->category->isAccessibleTo($user)) return false;
 
+        if ($this->category->is_private && ($user === null || !$user->can('view', $this))) {
+            return false;
+        }
+
         if ($this->category->requiresThreadApproval() && !$this->isApproved) {
             $isAuthor = $user != null && $this->author_id == $user->getKey();
             $canApproveThreads = $user != null
