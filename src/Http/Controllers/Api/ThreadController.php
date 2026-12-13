@@ -34,13 +34,8 @@ class ThreadController extends BaseController
         $threads = Thread::recent()
             ->get()
             ->filter(function ($thread) use ($request, $unreadOnly) {
-                return $thread->category->isAccessibleTo($request->user())
-                    && (!$unreadOnly || $thread->userReadStatus !== null)
-                    && (
-                        !$thread->category->is_private
-                        || $request->user()
-                        && $request->user()->can('view', $thread)
-                    );
+                return $thread->isAccessibleTo($request->user())
+                    && (!$unreadOnly || $thread->userReadStatus !== null);
             });
 
         return $this->resourceClass::collection($threads);
@@ -61,11 +56,27 @@ class ThreadController extends BaseController
     public function indexByCategory(Request $request): AnonymousResourceCollection|Response
     {
         $category = $request->route('category');
-        if (!$category->isAccessibleTo($request->user())) {
+        $user = $request->user();
+
+        if (!$category->isAccessibleTo($user)) {
             return $this->notFoundResponse();
         }
 
         $query = Thread::orderBy('created_at')->where('category_id', $category->id);
+
+        $canApproveThreads = $user !== null
+            && $user->can('approveThreads')
+            && $user->can('approveThreads', $category);
+
+        if ($category->requiresThreadApproval() && !$canApproveThreads) {
+            $query = $query->where(function ($query) use ($user) {
+                $query->approved();
+
+                if ($user) {
+                    $query->orWhere('author_id', $user->getKey());
+                }
+            });
+        }
 
         $createdAfter = $request->query('created_after');
         $createdBefore = $request->query('created_before');
@@ -88,8 +99,8 @@ class ThreadController extends BaseController
         $threads = $query->paginate();
 
         if ($category->is_private) {
-            $threads->setCollection($threads->getCollection()->filter(function ($thread) use ($request) {
-                return $request->user() && $request->user()->can('view', $thread);
+            $threads->setCollection($threads->getCollection()->filter(function ($thread) use ($user) {
+                return $user !== null && $thread->isAccessibleTo($user);
             }));
         }
 
@@ -106,12 +117,9 @@ class ThreadController extends BaseController
     public function fetch(Request $request): JsonResource|Response
     {
         $thread = $request->route('thread');
-        if (!$thread->category->isAccessibleTo($request->user())) {
-            return $this->notFoundResponse();
-        }
 
-        if ($thread->category->is_private) {
-            $this->authorize('view', $thread);
+        if (!$thread->isAccessibleTo($request->user())) {
+            return $this->notFoundResponse();
         }
 
         return new $this->resourceClass($thread);

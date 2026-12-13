@@ -38,10 +38,8 @@ class ThreadController extends BaseController
             $threads = $threads->where('category_id', $request->input('category_id'));
         }
 
-        $accessibleCategoryIds = CategoryAccess::getFilteredIdsFor($request->user);
-
-        $threads = $threads->get()->filter(function ($thread) use ($request, $accessibleCategoryIds) {
-            return $accessibleCategoryIds->contains($thread->category_id) && (!$thread->category->is_private || $request->user() && $request->user()->can('view', $thread));
+        $threads = $threads->get()->filter(function ($thread) use ($request) {
+            return $thread->isAccessibleTo($request->user());
         });
 
         if ($request->user() !== null) {
@@ -55,11 +53,9 @@ class ThreadController extends BaseController
     {
         $threads = Thread::recent()->with('category', 'author', 'lastPost', 'lastPost.author', 'lastPost.thread');
 
-        $accessibleCategoryIds = CategoryAccess::getFilteredIdsFor($request->user());
-
-        $threads = $threads->get()->filter(function ($thread) use ($request, $accessibleCategoryIds) {
+        $threads = $threads->get()->filter(function ($thread) use ($request) {
             return $thread->userReadStatus !== null
-                && (!$thread->category->is_private || $request->user() && $accessibleCategoryIds->contains($thread->category_id) && $request->user()->can('view', $thread));
+                && $thread->isAccessibleTo($request->user());
         });
 
         if ($request->user() !== null) {

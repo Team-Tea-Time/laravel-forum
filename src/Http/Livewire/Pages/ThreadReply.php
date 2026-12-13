@@ -32,7 +32,7 @@ class ThreadReply extends Component
     {
         $this->thread = $request->route('thread');
 
-        if (!$this->thread->category->isAccessibleTo($request->user())) {
+        if (!$this->thread->isAccessibleTo($request->user())) {
             abort(404);
         }
 
