@@ -32,7 +32,7 @@ class SearchPosts extends FormRequest implements FulfillableRequestInterface
     {
         $category = $this->getCategory();
         $term = $this->validated()['term'];
-        $action = new Action($category, $this->validated()['term']);
+        $action = new Action($category, $term, $this->user());
         $posts = $action->execute();
 
         if ($posts !== null) {
