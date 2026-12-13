@@ -61,6 +61,6 @@ class CategoryAuthorization
 
     public static function search(User $user, ?Category $category): bool
     {
-        return $category == null || !$category->is_private || $category->isAccessibleTo($user);
+        return $category == null || $category->isAccessibleTo($user);
     }
 }
