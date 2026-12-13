@@ -7,12 +7,15 @@ use TeamTeaTime\Forum\{
     Actions\Bulk\UpdateCategoryTree as Action,
     Events\UserBulkReorderedCategories,
     Http\Requests\FulfillableRequestInterface,
+    Http\Requests\Traits\AuthorizesAfterValidation,
     Support\Authorization\CategoryAuthorization,
     Support\Validation\CategoryRules,
 };
 
 class ReorderCategories extends FormRequest implements FulfillableRequestInterface
 {
+    use AuthorizesAfterValidation;
+
     public function rules(): array
     {
         return CategoryRules::bulk();
