@@ -36,8 +36,8 @@ return [
     'router' => [
         'prefix' => '/forum/api',
         'as' => 'forum.api.',
-        'middleware' => ['api', 'auth:api'],
-        'auth_middleware' => ['auth:api'],
+        'middleware' => ['auth:sanctum'],
+        'auth_middleware' => ['auth:sanctum'],
     ],
 
     /*
