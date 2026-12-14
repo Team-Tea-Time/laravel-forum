@@ -65,7 +65,7 @@
                     @if (Auth::check())
                         <li class="nav-item dropdown">
                             <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMenuLink" @click="isUserDropdownCollapsed = !isUserDropdownCollapsed">
-                                {{ $username }}
+                                <span v-pre>{{ $username }}</span>
                             </a>
                             <div class="dropdown-menu" :class="{ show: !isUserDropdownCollapsed }" aria-labelledby="navbarDropdownMenuLink">
                                 <a class="dropdown-item" href="{{ url('/logout') }}" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">

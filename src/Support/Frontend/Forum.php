@@ -24,7 +24,7 @@ class Forum
 
     public static function render(string $content): string
     {
-        return nl2br(e($content));
+        return '<span v-pre>' . nl2br(e($content)) . '</span>';
     }
 
     public static function route(string $route, $model = null): string

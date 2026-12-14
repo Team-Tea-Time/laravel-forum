@@ -5,9 +5,9 @@
                 <a href="{{ Forum::route('thread.show', $post) }}" class="text-gray-500">#{{ $post->sequence }}</a>
             </span>
             <div>
-                <strong>{{ $post->authorName }}</strong> <span class="text-gray-500">{{ $post->posted }}</span>
+                <strong v-pre>{{ $post->authorName }}</strong> <span class="text-gray-500">{{ $post->posted }}</span>
             </div>
         </div>
-        {!! \Illuminate\Support\Str::limit(Forum::render($post->content)) !!}
+        {!! Forum::render(\Illuminate\Support\Str::limit($post->content)) !!}
     </div>
 </div>

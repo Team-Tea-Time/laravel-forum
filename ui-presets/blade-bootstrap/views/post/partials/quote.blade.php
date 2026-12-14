@@ -4,8 +4,8 @@
             <span class="float-end">
                 <a href="{{ Forum::route('thread.show', $post) }}" class="text-muted">#{{ $post->sequence }}</a>
             </span>
-            <strong>{{ $post->authorName }}</strong> <span class="text-muted">{{ $post->posted }}</span>
+            <strong v-pre>{{ $post->authorName }}</strong> <span class="text-muted">{{ $post->posted }}</span>
         </div>
-        {!!\Illuminate\Support\Str::limit(Forum::render($post->content)) !!}
+        {!! Forum::render(\Illuminate\Support\Str::limit($post->content)) !!}
     </div>
 </div>

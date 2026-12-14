@@ -11,7 +11,7 @@
             </span>
         @endif
 
-        {{ $post->authorName }}
+        <span v-pre>{{ $post->authorName }}</span>
 
         <span class="text-muted">
             @include ('forum::partials.timestamp', ['carbon' => $post->created_at])

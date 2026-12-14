@@ -29,15 +29,15 @@
                                 <div class="flex-1">
                                     <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-2">
                                         <div class="flex-1">
-                                            <div class="mt-2 text-sm text-gray-700">
+                                            <div class="mt-2 text-sm text-gray-700" v-pre>
                                                 {!! Forum::render($post->content) !!}
                                             </div>
                                             <div class="text-sm text-gray-500 mt-1">
-                                                {{ $post->authorName }}
+                                                <span v-pre>{{ $post->authorName }}</span>
                                                 ({{ $post->created_at->diffForHumans() }})
                                             </div>
                                             <div class="mt-2 text-sm">
-                                                {{ trans_choice('forum::threads.thread', 1) }}: <a href="{{ Forum::route('thread.show', $post->thread) }}?post={{ $post->id }}" class="text-blue-600 hover:underline">
+                                                {{ trans_choice('forum::threads.thread', 1) }}: <a href="{{ Forum::route('thread.show', $post->thread) }}?post={{ $post->id }}" class="text-blue-600 hover:underline" v-pre>
                                                     {{ $post->thread->title }}
                                                 </a>
                                             </div>
