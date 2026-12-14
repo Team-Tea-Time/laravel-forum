@@ -26,9 +26,22 @@ class ReorderCategories extends FormRequest implements FulfillableRequestInterfa
         return CategoryAuthorization::move($this->user());
     }
 
+    private function sanitize(array $tree): array
+    {
+        return array_values(array_map(function (array $node): array {
+            $clean = ['id' => (int) $node['id']];
+
+            if (isset($node['children']) && is_array($node['children'])) {
+                $clean['children'] = $this->sanitize($node['children']);
+            }
+
+            return $clean;
+        }, $tree));
+    }
+
     public function fulfill()
     {
-        $categoryData = $this->validated()['categories'];
+        $categoryData = $this->sanitize($this->validated()['categories']);
         $action = new Action($categoryData);
         $categoriesAffected = $action->execute();
 
