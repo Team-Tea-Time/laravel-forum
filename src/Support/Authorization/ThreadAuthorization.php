@@ -32,6 +32,10 @@ class ThreadAuthorization
 
     public static function reply(User $user, Thread $thread): bool
     {
+        if (!$thread->isAccessibleTo($user)) {
+            return false;
+        }
+
         if (!$thread->isApproved) {
             return $user->can('replyWithoutApproval', $thread);
         }
