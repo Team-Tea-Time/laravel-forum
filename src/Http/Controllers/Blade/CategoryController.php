@@ -14,6 +14,7 @@ use TeamTeaTime\Forum\Http\Requests\EditCategory;
 use TeamTeaTime\Forum\Models\Category;
 use TeamTeaTime\Forum\Support\Access\CategoryAccess;
 use TeamTeaTime\Forum\Support\Access\ThreadAccess;
+use TeamTeaTime\Forum\Support\Authorization\CategoryAuthorization;
 use TeamTeaTime\Forum\Support\Frontend\Forum;
 
 class CategoryController extends BaseController
@@ -95,6 +96,10 @@ class CategoryController extends BaseController
 
     public function manage(Request $request): View
     {
+        if (!CategoryAuthorization::move($request->user())) {
+            abort(403);
+        }
+
         $categories = Category::defaultOrder()->get();
         $categories->makeHidden(['_lft', '_rgt', 'thread_count', 'post_count']);
 
