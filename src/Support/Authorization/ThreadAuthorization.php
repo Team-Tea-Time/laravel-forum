@@ -4,12 +4,8 @@ namespace TeamTeaTime\Forum\Support\Authorization;
 
 use Illuminate\Foundation\Auth\User;
 use Illuminate\Support\Collection;
-use TeamTeaTime\Forum\{
-    Models\Category,
-    Models\Thread,
-    Support\Access\CategoryAccess,
-    Support\Access\ThreadAccess,
-};
+use TeamTeaTime\Forum\Models\{Category, Thread};
+use TeamTeaTime\Forum\Support\Access\{CategoryAccess, ThreadAccess};
 
 /**
  * ThreadAuthorization provides utilities for authorizing thread requests.
@@ -87,12 +83,12 @@ class ThreadAuthorization
     {
         $accessibleCategoryIds = CategoryAccess::getFilteredIdsFor($user);
 
-        if (!($accessibleCategoryIds->contains($destinationCategory->id) || $user->can('moveThreadsTo', $destinationCategory))) {
+        if (!$accessibleCategoryIds->contains($destinationCategory->id) || !$user->can('moveThreadsTo', $destinationCategory)) {
             return false;
         }
 
         foreach ($sourceCategories as $category) {
-            if (!($accessibleCategoryIds->contains($category->id) || $user->can('moveThreadsFrom', $category))) {
+            if (!$accessibleCategoryIds->contains($category->id) || !$user->can('moveThreadsFrom', $category)) {
                 return false;
             }
         }
