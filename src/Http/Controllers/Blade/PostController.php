@@ -94,16 +94,34 @@ class PostController extends BaseController
 
     public function confirmDelete(Request $request): View
     {
-        $thread = $request->route('thread');
         $post = $request->route('post');
+<<<<<<< HEAD
+=======
+
+        if (!$post->isAccessibleTo($request->user())) {
+            abort(404);
+        }
+
+        $thread = $request->route('thread');
+        $post->load(['parent', 'parent.author', 'parent.thread', 'parent.thread.category']);
+>>>>>>> 142eea5 (Check post access in)
 
         return ViewFactory::make('forum::post.confirm-delete', ['category' => $thread->category, 'thread' => $thread, 'post' => $post]);
     }
 
     public function confirmRestore(Request $request): View
     {
-        $thread = $request->route('thread');
         $post = $request->route('post');
+<<<<<<< HEAD
+=======
+
+        if (!$post->isAccessibleTo($request->user())) {
+            abort(404);
+        }
+
+        $thread = $request->route('thread');
+        $post->load(['parent', 'parent.author', 'parent.thread', 'parent.thread.category']);
+>>>>>>> 142eea5 (Check post access in)
 
         return ViewFactory::make('forum::post.confirm-restore', ['category' => $thread->category, 'thread' => $thread, 'post' => $post]);
     }
@@ -144,7 +162,7 @@ class PostController extends BaseController
 
         // Get accessible category IDs for the current user
         $accessibleCategoryIds = CategoryAccess::getFilteredIdsFor($request->user());
-        
+
         // Apply filtering to the query
         $posts = $posts->where(function ($query) use ($request, $accessibleCategoryIds) {
             // Public categories or private categories the user has access to
@@ -154,7 +172,7 @@ class PostController extends BaseController
                       $q->orWhereIn('id', $accessibleCategoryIds);
                   });
             });
-            
+
             // Check view permissions for the thread
             if ($request->user()) {
                 $query->whereHas('thread', function ($q) use ($accessibleCategoryIds) {
