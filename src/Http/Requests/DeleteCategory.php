@@ -14,7 +14,10 @@ use TeamTeaTime\Forum\{
 
 class DeleteCategory extends FormRequest implements FulfillableRequestInterface
 {
-    use AuthorizesAfterValidation, HandlesDeletion;
+    use HandlesDeletion;
+    use AuthorizesAfterValidation {
+        withValidator as authorizeAfterValidation;
+    }
 
     public function rules(): array
     {
@@ -23,6 +26,8 @@ class DeleteCategory extends FormRequest implements FulfillableRequestInterface
 
     public function withValidator($validator)
     {
+        $this->authorizeAfterValidation($validator);
+
         $validator->sometimes('force', 'required', function ($input) {
             return !$this->route('category')->isEmpty();
         });
