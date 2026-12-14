@@ -12,7 +12,7 @@
         @endif
 
         <div>
-            {{ $post->authorName }}
+            <span v-pre>{{ $post->authorName }}</span>
             <span class="text-gray-500">
                 @include ('forum::partials.timestamp', ['carbon' => $post->created_at])
                 @if ($post->hasBeenUpdated())

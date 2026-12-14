@@ -4,9 +4,9 @@
 @section('content')
     <div class="d-flex flex-row justify-content-between mb-2">
         <h2 style="color: {{ $category->color_light_mode }};">
-            {{ $category->title }} &nbsp;
+            <span v-pre>{{ $category->title }}</span> &nbsp;
             @if ($category->description)
-                <small>{{ $category->description }}</small>
+                <small v-pre>{{ $category->description }}</small>
             @endif
         </h2>
     </div>

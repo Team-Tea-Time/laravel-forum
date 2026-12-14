@@ -3,7 +3,7 @@
 @section ('content')
     <div id="thread">
         <div class="d-flex flex-column flex-md-row justify-content-between">
-            <h2 class="flex-grow-1">{{ $thread->title }}</h2>
+            <h2 class="flex-grow-1" v-pre>{{ $thread->title }}</h2>
 
             <div>
                 @if (Gate::allows('deleteThreads', $thread->category) && Gate::allows('delete', $thread))

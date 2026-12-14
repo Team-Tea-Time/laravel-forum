@@ -2,14 +2,14 @@
     <div class="row align-items-center text-center">
         <div class="col-sm text-md-start">
             <span class="lead">
-                <a href="{{ Forum::route('thread.show', $thread) }}" @if (isset($category))style="color: {{ $category->color_light_mode }};"@endif>{{ $thread->title }}</a>
+                <a href="{{ Forum::route('thread.show', $thread) }}" @if (isset($category))style="color: {{ $category->color_light_mode }};"@endif v-pre>{{ $thread->title }}</a>
             </span>
             <br>
-            {{ $thread->authorName }} <span class="text-muted">@include ('forum::partials.timestamp', ['carbon' => $thread->created_at])</span>
+            <span v-pre>{{ $thread->authorName }}</span> <span class="text-muted">@include ('forum::partials.timestamp', ['carbon' => $thread->created_at])</span>
 
             @if (!isset($category))
                 <br>
-                <a href="{{ Forum::route('category.show', $thread->category) }}" style="color: {{ $thread->category->color_light_mode }};">{{ $thread->category->title }}</a>
+                <a href="{{ Forum::route('category.show', $thread->category) }}" style="color: {{ $thread->category->color_light_mode }};" v-pre>{{ $thread->category->title }}</a>
             @endif
         </div>
         <div class="col-sm text-md-end">
@@ -35,7 +35,7 @@
             <div class="col-sm text-md-end text-muted">
                 <a href="{{ Forum::route('thread.show', $thread->lastPost) }}">{{ trans('forum::posts.view') }} &raquo;</a>
                 <br>
-                {{ $thread->lastPost->authorName }}
+                <span v-pre>{{ $thread->lastPost->authorName }}</span>
                 <span class="text-muted">@include ('forum::partials.timestamp', ['carbon' => $thread->lastPost->created_at])</span>
             </div>
         @endif
