@@ -95,8 +95,6 @@ class PostController extends BaseController
     public function confirmDelete(Request $request): View
     {
         $post = $request->route('post');
-<<<<<<< HEAD
-=======
 
         if (!$post->isAccessibleTo($request->user())) {
             abort(404);
@@ -104,7 +102,6 @@ class PostController extends BaseController
 
         $thread = $request->route('thread');
         $post->load(['parent', 'parent.author', 'parent.thread', 'parent.thread.category']);
->>>>>>> 142eea5 (Check post access in)
 
         return ViewFactory::make('forum::post.confirm-delete', ['category' => $thread->category, 'thread' => $thread, 'post' => $post]);
     }
@@ -112,8 +109,6 @@ class PostController extends BaseController
     public function confirmRestore(Request $request): View
     {
         $post = $request->route('post');
-<<<<<<< HEAD
-=======
 
         if (!$post->isAccessibleTo($request->user())) {
             abort(404);
@@ -121,7 +116,6 @@ class PostController extends BaseController
 
         $thread = $request->route('thread');
         $post->load(['parent', 'parent.author', 'parent.thread', 'parent.thread.category']);
->>>>>>> 142eea5 (Check post access in)
 
         return ViewFactory::make('forum::post.confirm-restore', ['category' => $thread->category, 'thread' => $thread, 'post' => $post]);
     }
