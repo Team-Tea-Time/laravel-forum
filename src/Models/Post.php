@@ -68,6 +68,28 @@ class Post extends BaseModel
         return $query->where('sequence', '!=', 1);
     }
 
+    public function scopeApprovalVisibleTo(Builder $query, ?User $user): Builder
+    {
+        if ($user !== null && $user->can('approvePosts')) {
+            // Note: access to posts returned by the query still needs to be checked via isAccessibleTo
+            return $query;
+        }
+
+        $globallyEnabled = config('forum.general.content_approval.posts.enable_globally');
+
+        return $query->where(function (Builder $q) use ($user, $globallyEnabled) {
+            $q->approved();
+
+            if (!$globallyEnabled) {
+                $q->orWhereHas('thread.category', fn ($c) => $c->where('post_approval_enabled', false));
+            }
+
+            if ($user !== null) {
+                $q->orWhere('author_id', $user->getKey());
+            }
+        });
+    }
+
     public function getPage(): int
     {
         return ceil($this->sequence / $this->getPerPage());

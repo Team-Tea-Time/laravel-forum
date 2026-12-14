@@ -28,10 +28,10 @@ class SearchPosts extends BaseAction
         $user = $this->user ?? Auth::user();
 
         $accessibleCategoryIds = CategoryAccess::getFilteredIdsFor($user);
-        $gate = Gate::forUser($user);
 
         $posts = Post::orderBy('created_at', 'DESC')
             ->with('thread', 'thread.category')
+            ->approvalVisibleTo($user)
             ->whereHas('thread', function (Builder $query) use ($accessibleCategoryIds) {
                 $query->withTrashed()
                     ->whereIn('category_id', $accessibleCategoryIds);
@@ -43,13 +43,9 @@ class SearchPosts extends BaseAction
             ->where('content', 'like', "%{$this->term}%")
             ->paginate();
 
-        $threadIds = $posts->getCollection()->pluck('thread')->filter(function ($thread) use ($gate) {
-            return $gate->allows('view', $thread);
-        })->pluck('id')->unique();
-
-        $posts->setCollection($posts->getCollection()->filter(function ($post) use ($threadIds) {
-            return $threadIds->contains($post->thread->id);
-        }));
+        $posts->setCollection(
+            $posts->getCollection()->filter(fn (Post $post) => $post->isAccessibleTo($user))
+        );
 
         return $posts;
     }
