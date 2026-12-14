@@ -69,13 +69,7 @@ class ThreadController extends BaseController
             && $user->can('approveThreads', $category);
 
         if ($category->requiresThreadApproval() && !$canApproveThreads) {
-            $query = $query->where(function ($query) use ($user) {
-                $query->approved();
-
-                if ($user) {
-                    $query->orWhere('author_id', $user->getKey());
-                }
-            });
+            $query = $query->authoredByOrApproved($request->user());
         }
 
         $createdAfter = $request->query('created_after');
@@ -97,12 +91,6 @@ class ThreadController extends BaseController
         }
 
         $threads = $query->paginate();
-
-        if ($category->is_private) {
-            $threads->setCollection($threads->getCollection()->filter(function ($thread) use ($user) {
-                return $user !== null && $thread->isAccessibleTo($user);
-            }));
-        }
 
         return $this->resourceClass::collection($threads);
     }
