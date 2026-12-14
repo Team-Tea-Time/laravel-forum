@@ -32,7 +32,7 @@ class CategoryAuthorization
 
     public static function createThreads(User $user, Category $category): bool
     {
-        return $category->accepts_threads && $user->can('createThreads', $category);
+        return $category->accepts_threads && $category->isAccessibleTo($user) && $user->can('createThreads', $category);
     }
 
     public static function moveThreads(User $user, Category $sourceCategory, Category $destinationCategory): bool
