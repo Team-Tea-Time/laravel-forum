@@ -61,6 +61,7 @@ class PostController extends BaseController
     public function recent(Request $request, bool $unreadOnly = false): AnonymousResourceCollection
     {
         $posts = Post::recent()
+            ->approvalVisibleTo($request->user())
             ->get()
             ->filter(function (Post $post) use ($request, $unreadOnly) {
                 return $post->isAccessibleTo($request->user())

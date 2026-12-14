@@ -20,23 +20,27 @@ class SearchPosts extends BaseAction
 
     protected function transact()
     {
+        $user = $this->user ?? Auth::user();
+
+        $accessibleCategoryIds = CategoryAccess::getFilteredIdsFor($user);
+
         $posts = Post::orderBy('created_at', 'DESC')
             ->with('thread', 'thread.category')
-            ->when($this->category, function (Builder $query) {
-                $query->whereHas('thread.category', function (Builder $query) {
-                    $query->where('id', $this->category->id);
-                });
+            ->approvalVisibleTo($user)
+            ->whereHas('thread', function (Builder $query) use ($accessibleCategoryIds) {
+                $query->withTrashed()
+                    ->whereIn('category_id', $accessibleCategoryIds);
+
+                if ($this->category !== null) {
+                    $query->where('category_id', $this->category->id);
+                }
             })
             ->where('content', 'like', "%{$this->term}%")
             ->paginate();
 
-        $threadIds = $posts->getCollection()->pluck('thread')->filter(function ($thread) {
-            return !$thread->category->is_private || Gate::allows('view', $thread->category) && Gate::allows('view', $thread);
-        })->pluck('id')->unique();
-
-        $posts->setCollection($posts->getCollection()->filter(function ($post) use ($threadIds) {
-            return $threadIds->contains($post->thread->id);
-        }));
+        $posts->setCollection(
+            $posts->getCollection()->filter(fn (Post $post) => $post->isAccessibleTo($user))
+        );
 
         return $posts;
     }
