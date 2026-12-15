@@ -5,7 +5,7 @@ namespace TeamTeaTime\Forum\Support\Authorization;
 use Illuminate\Foundation\Auth\User;
 use Illuminate\Support\Collection;
 use TeamTeaTime\Forum\Models\{Category, Thread};
-use TeamTeaTime\Forum\Support\Access\{CategoryAccess, ThreadAccess};
+use TeamTeaTime\Forum\Support\Access\CategoryAccess;
 
 /**
  * ThreadAuthorization provides utilities for authorizing thread requests.
@@ -43,6 +43,23 @@ class ThreadAuthorization
     public static function rename(User $user, Thread $thread): bool
     {
         return $user->can('rename', $thread);
+    }
+
+    public static function bulkMove(User $user, Collection $sourceCategories, Category $destinationCategory): bool
+    {
+        $accessibleCategoryIds = CategoryAccess::getFilteredIdsFor($user);
+
+        if (!$accessibleCategoryIds->contains($destinationCategory->id) || !$user->can('moveThreadsTo', $destinationCategory)) {
+            return false;
+        }
+
+        foreach ($sourceCategories as $category) {
+            if (!$accessibleCategoryIds->contains($category->id) || !$user->can('moveThreadsFrom', $category)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     public static function bulkApprove(User $user, array $threadIds): bool
@@ -83,16 +100,22 @@ class ThreadAuthorization
         return true;
     }
 
-    public static function bulkMove(User $user, Collection $sourceCategories, Category $destinationCategory): bool
+    public static function bulkLock(User $user, array $threadIds): bool
     {
-        $accessibleCategoryIds = CategoryAccess::getFilteredIdsFor($user);
+        $query = Thread::whereIn('id', $threadIds);
 
-        if (!$accessibleCategoryIds->contains($destinationCategory->id) || !$user->can('moveThreadsTo', $destinationCategory)) {
-            return false;
+        if ($user->can('viewTrashedThreads')) {
+            $query = $query->withTrashed();
         }
 
-        foreach ($sourceCategories as $category) {
-            if (!$accessibleCategoryIds->contains($category->id) || !$user->can('moveThreadsFrom', $category)) {
+        $categoryIds = $query->select('category_id')->distinct()->pluck('category_id');
+        if ($categoryIds->isEmpty()) return false;
+
+        $accessibleCategoryIds = CategoryAccess::getFilteredIdsFor($user);
+        if ($accessibleCategoryIds->isEmpty()) return false;
+
+        foreach (Category::whereIn('id', $categoryIds)->get() as $category) {
+            if (!$accessibleCategoryIds->contains($category->id) || !$user->can('lockThreads', $category)) {
                 return false;
             }
         }
@@ -100,14 +123,27 @@ class ThreadAuthorization
         return true;
     }
 
-    public static function bulkLock(User $user, array $threadIds): bool
-    {
-        return ThreadAccess::canDoBulkAction($user, $threadIds, 'lockThreads');
-    }
-
     public static function bulkPin(User $user, array $threadIds): bool
     {
-        return ThreadAccess::canDoBulkAction($user, $threadIds, 'pinThreads');
+        $query = Thread::whereIn('id', $threadIds);
+
+        if ($user->can('viewTrashedThreads')) {
+            $query = $query->withTrashed();
+        }
+
+        $categoryIds = $query->select('category_id')->distinct()->pluck('category_id');
+        if ($categoryIds->isEmpty()) return false;
+
+        $accessibleCategoryIds = CategoryAccess::getFilteredIdsFor($user);
+        if ($accessibleCategoryIds->isEmpty()) return false;
+
+        foreach (Category::whereIn('id', $categoryIds)->get() as $category) {
+            if (!$accessibleCategoryIds->contains($category->id) || !$user->can('pinThreads', $category)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     public static function bulkRestore(User $user, array $threadIds): bool
