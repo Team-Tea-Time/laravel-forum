@@ -31,7 +31,7 @@ class DeleteThreads extends FormRequest implements FulfillableRequestInterface
     {
         $action = new Action(
             $this->validated()['threads'],
-            $this->user()->can('viewTrashedPosts'),
+            $this->user()->can('viewTrashedThreads'),
             $this->shouldPermaDelete(isset($this->validated()['permadelete']) && $this->validated()['permadelete'])
         );
         $threads = $action->execute();

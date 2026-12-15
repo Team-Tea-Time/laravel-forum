@@ -98,7 +98,7 @@ class CategoryShow extends Component
 
         $action = new DeleteThreads(
             $threadIds,
-            $request->user()->can('viewTrashedPosts'),
+            $request->user()->can('viewTrashedThreads'),
             $this->shouldPermaDelete($permadelete));
         $result = $action->execute();
 
