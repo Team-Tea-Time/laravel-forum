@@ -16,15 +16,18 @@ trait HasApproval
 
     public function scopePendingApproval(Builder $query): Builder
     {
-        return $query->whereNull('approved_at')->orWhere('approved_at', '>', Carbon::now());
+        return $query->where(fn ($query) => $query
+            ->whereNull('approved_at')
+            ->orWhere('approved_at', '>', Carbon::now()));
     }
 
     public function scopeAuthoredByOrApproved(Builder $query, ?User $user): Builder
     {
         if ($user === null) return $query->approved();
 
-        return $query->where('author_id', $user->getKey())
-            ->orWhere(fn ($query) => $query->approved());
+        return $query->where(fn ($query) => $query
+            ->where('author_id', $user->getKey())
+            ->orWhere(fn ($query) => $query->approved()));
     }
 
     protected function isApproved(): Attribute
