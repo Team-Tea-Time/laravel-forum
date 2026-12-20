@@ -3,9 +3,9 @@
         <div class="row align-items-center text-center">
             <div class="col-sm text-md-start">
                 <h5 class="card-title">
-                    <a href="{{ Forum::route('category.show', $category) }}" style="color: {{ $category->color_light_mode }};">{{ $category->title }}</a>
+                    <a href="{{ Forum::route('category.show', $category) }}" style="color: {{ $category->color_light_mode }};" v-pre>{{ $category->title }}</a>
                 </h5>
-                <p class="card-text text-muted">{{ $category->description }}</p>
+                <p class="card-text text-muted" v-pre>{{ $category->description }}</p>
             </div>
             <div class="col-sm-2 text-md-end">
                 @if ($category->accepts_threads)
@@ -22,13 +22,13 @@
                 @if ($category->accepts_threads)
                     @if ($category->newestThread)
                         <div>
-                            <a href="{{ Forum::route('thread.show', $category->newestThread) }}">{{ $category->newestThread->title }}</a>
+                            <a href="{{ Forum::route('thread.show', $category->newestThread) }}" v-pre>{{ $category->newestThread->title }}</a>
                             @include ('forum::partials.timestamp', ['carbon' => $category->newestThread->created_at])
                         </div>
                     @endif
                     @if ($category->latestActiveThread && $category->latestActiveThread->post_count > 1)
                         <div>
-                            <a href="{{ Forum::route('thread.show', $category->latestActiveThread->lastPost) }}">Re: {{ $category->latestActiveThread->title }}</a>
+                            <a href="{{ Forum::route('thread.show', $category->latestActiveThread->lastPost) }}" v-pre>Re: {{ $category->latestActiveThread->title }}</a>
                             @include ('forum::partials.timestamp', ['carbon' => $category->latestActiveThread->lastPost->created_at])
                         </div>
                     @endif
@@ -43,8 +43,8 @@
                 <div class="list-group-item">
                     <div class="row align-items-center text-center">
                         <div class="col-sm text-md-start">
-                            <a href="{{ Forum::route('category.show', $subcategory) }}" style="color: {{ $subcategory->color_light_mode }};">{{ $subcategory->title }}</a>
-                            <div class="text-muted">{{ $subcategory->description }}</div>
+                            <a href="{{ Forum::route('category.show', $subcategory) }}" style="color: {{ $subcategory->color_light_mode }};" v-pre>{{ $subcategory->title }}</a>
+                            <div class="text-muted" v-pre>{{ $subcategory->description }}</div>
                         </div>
                         <div class="col-sm-2 text-md-end">
                             <span class="badge rounded-pill bg-primary" style="background: {{ $subcategory->color_light_mode }};">
@@ -58,13 +58,13 @@
                         <div class="col-sm text-md-end text-muted">
                             @if ($subcategory->newestThread)
                                 <div>
-                                    <a href="{{ Forum::route('thread.show', $subcategory->newestThread) }}">{{ $subcategory->newestThread->title }}</a>
+                                    <a href="{{ Forum::route('thread.show', $subcategory->newestThread) }}" v-pre>{{ $subcategory->newestThread->title }}</a>
                                     @include ('forum::partials.timestamp', ['carbon' => $subcategory->newestThread->created_at])
                                 </div>
                             @endif
                             @if ($subcategory->latestActiveThread && $subcategory->latestActiveThread->post_count > 1)
                                 <div>
-                                    <a href="{{ Forum::route('thread.show', $subcategory->latestActiveThread->lastPost) }}">Re: {{ $subcategory->latestActiveThread->title }}</a>
+                                    <a href="{{ Forum::route('thread.show', $subcategory->latestActiveThread->lastPost) }}" v-pre>Re: {{ $subcategory->latestActiveThread->title }}</a>
                                     @include ('forum::partials.timestamp', ['carbon' => $subcategory->latestActiveThread->lastPost->created_at])
                                 </div>
                             @endif
