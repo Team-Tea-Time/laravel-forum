@@ -18,7 +18,6 @@ use TeamTeaTime\Forum\{
     Http\Livewire\Traits\HandlesBulkActions,
     Http\Livewire\Traits\UpdatesContent,
     Models\Post,
-    Support\Access\CategoryAccess,
     Support\Authorization\PostAuthorization,
 };
 
@@ -36,10 +35,9 @@ class PostsPendingApproval extends Component
             ->orderBy('created_at', 'desc')
             ->with('thread.category', 'author', 'parent', 'parent.author', 'parent.thread.category');
 
-        $accessibleCategoryIds = CategoryAccess::getFilteredIdsFor($request->user());
-
-        return $posts->get()->filter(function ($post) use ($request, $accessibleCategoryIds) {
-            return !$post->thread->category->is_private || $request->user() && $accessibleCategoryIds->contains($post->category_id) && $request->user()->can('view', $post->thread);
+        return $posts->get()->filter(function ($post) use ($request) {
+            return $post->isAccessibleTo($request->user())
+                && $request->user()?->can('approvePosts', $post->thread);
         });
     }
 

@@ -18,7 +18,6 @@ use TeamTeaTime\Forum\{
     Http\Livewire\Traits\HandlesBulkActions,
     Http\Livewire\Traits\UpdatesContent,
     Models\Thread,
-    Support\Access\CategoryAccess,
     Support\Access\ThreadAccess,
     Support\Authorization\ThreadAuthorization,
 };
@@ -33,10 +32,9 @@ class ThreadsPendingApproval extends Component
     {
         $threads = Thread::notDeleted()->pendingApproval()->orderBy('created_at', 'desc')->with('category', 'author', 'lastPost', 'lastPost.author', 'lastPost.thread');
 
-        $accessibleCategoryIds = CategoryAccess::getFilteredIdsFor($request->user());
-
-        return $threads->get()->filter(function ($thread) use ($request, $accessibleCategoryIds) {
-            return !$thread->category->is_private || $request->user() && $accessibleCategoryIds->contains($thread->category_id) && $request->user()->can('view', $thread);
+        return $threads->get()->filter(function ($thread) use ($request) {
+            return $thread->isAccessibleTo($request->user())
+                && $request->user()?->can('approveThreads', $thread->category);
         });
     }
 

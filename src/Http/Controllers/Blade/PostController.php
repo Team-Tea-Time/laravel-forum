@@ -173,40 +173,21 @@ class PostController extends BaseController
             ->notFirstInThread()
             ->pendingApproval()
             ->orderBy('created_at', 'desc')
-            ->with('thread', 'thread.category', 'author', 'parent', 'parent.thread', 'parent.thread.category');
+            ->with('thread.category', 'author', 'parent', 'parent.thread', 'parent.thread.category');
 
-        // Get accessible category IDs for the current user
         $accessibleCategoryIds = CategoryAccess::getFilteredIdsFor($request->user());
-
-        // Apply filtering to the query
-        $posts = $posts->where(function ($query) use ($request, $accessibleCategoryIds) {
-            // Public categories or private categories the user has access to
-            $query->whereHas('thread.category', function ($q) use ($accessibleCategoryIds) {
-                $q->where('is_private', false)
-                  ->when($accessibleCategoryIds->isNotEmpty(), function ($q) use ($accessibleCategoryIds) {
-                      $q->orWhereIn('id', $accessibleCategoryIds);
-                  });
-            });
-
-            // Check view permissions for the thread
-            if ($request->user()) {
-                $query->whereHas('thread', function ($q) use ($accessibleCategoryIds) {
-                    $q->where(function ($q) use ($accessibleCategoryIds) {
-                        $q->whereDoesntHave('category', function ($q) {
-                            $q->where('is_private', true);
-                        })->orWhereHas('category', function ($q) use ($accessibleCategoryIds) {
-                            $q->whereIn('id', $accessibleCategoryIds);
-                        });
-                    })->where(function ($q) use ($accessibleCategoryIds) {
-                        $q->whereNull('category_id')
-                          ->orWhereIn('category_id', $accessibleCategoryIds);
-                    });
-                });
-            }
+        $posts = $posts->whereHas('thread.category', function ($q) use ($accessibleCategoryIds) {
+            $q->whereIn('id', $accessibleCategoryIds);
         });
 
-        // Paginate the results
         $posts = $posts->paginate();
+
+        $posts->setCollection(
+            $posts->getCollection()->filter(function ($post) use ($request) {
+                return $post->isAccessibleTo($request->user())
+                    && $request->user()?->can('approvePosts', $post->thread);
+            })
+        );
 
         return ViewFactory::make('forum::post.pending-approval', [
             'posts' => $posts
