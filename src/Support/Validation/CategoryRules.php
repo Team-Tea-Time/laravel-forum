@@ -9,8 +9,8 @@ class CategoryRules
         return [
             'title' => ['required', 'string', 'min:' . config('forum.general.validation.title_min')],
             'description' => ['nullable', 'string'],
-            'color_light_mode' => ['string'],
-            'color_dark_mode' => ['string'],
+            'color_light_mode' => ['string', 'regex:/^#([A-Fa-f0-9]{3}|[A-Fa-f0-9]{6})$/'],
+            'color_dark_mode' => ['string', 'regex:/^#([A-Fa-f0-9]{3}|[A-Fa-f0-9]{6})$/'],
             'parent_category' => ['nullable', 'int', 'exists:forum_categories,id'],
             'accepts_threads' => ['boolean'],
             'is_private' => ['boolean'],
