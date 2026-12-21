@@ -37,6 +37,7 @@ class CategoryRules
     {
         return [
             'categories' => ['required', 'array', 'min:1'],
+            'categories.*' => ['integer', 'exists:forum_categories,id'],
         ];
     }
 }

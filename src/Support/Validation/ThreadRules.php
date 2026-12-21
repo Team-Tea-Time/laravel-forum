@@ -37,6 +37,7 @@ class ThreadRules
     {
         return [
             'threads' => ['required', 'array', 'min:1'],
+            'threads.*' => ['integer', 'exists:forum_threads,id'],
         ];
     }
 

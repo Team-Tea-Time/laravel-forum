@@ -30,6 +30,7 @@ class PostRules
     {
         return [
             'posts' => ['required', 'array', 'min:1'],
+            'posts.*' => ['integer', 'exists:forum_posts,id'],
         ];
     }
 
