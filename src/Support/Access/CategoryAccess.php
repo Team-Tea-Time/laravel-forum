@@ -46,10 +46,10 @@ class CategoryAccess
         return static::filter($categories, $user);
     }
 
-    public static function getFilteredDescendantsFor(?User $user, int $categoryId, array $select = self::DEFAULT_SELECT, array $with = self::DEFAULT_WITH): NestedCollection
+    public static function getFilteredDescendantsFor(?User $user, int $categoryId, array $select = self::DEFAULT_SELECT, array $with = self::DEFAULT_WITH, bool $includeSelf = true): NestedCollection
     {
         $categories = static::getQuery($select, $with)
-            ->descendantsAndSelf($categoryId)
+            ->descendantsOf($categoryId, andSelf: $includeSelf)
             ->keyBy('id');
 
         return static::filter($categories, $user);

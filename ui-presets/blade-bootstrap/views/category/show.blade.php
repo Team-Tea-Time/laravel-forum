@@ -30,8 +30,8 @@
             </div>
         </div>
 
-        @if (!$category->children->isEmpty())
-            @foreach ($category->children as $subcategory)
+        @if (!$descendants->isEmpty())
+            @foreach ($descendants as $subcategory)
                 @include ('forum::category.partials.list', ['category' => $subcategory])
             @endforeach
         @endif

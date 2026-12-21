@@ -60,7 +60,9 @@ class CategoryController extends BaseController
 
         $selectableThreadIds = ThreadAccess::getSelectableThreadIdsFor($request->user(), $threads, $category);
 
-        return ViewFactory::make('forum::category.show', compact('privateAncestor', 'threadDestinationCategories', 'category', 'threads', 'selectableThreadIds'));
+        $descendants = CategoryAccess::getFilteredDescendantsFor($request->user(), $category->id, includeSelf: false);
+
+        return ViewFactory::make('forum::category.show', compact('privateAncestor', 'threadDestinationCategories', 'category', 'descendants', 'threads', 'selectableThreadIds'));
     }
 
     public function store(CreateCategory $request): RedirectResponse

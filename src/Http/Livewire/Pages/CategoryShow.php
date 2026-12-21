@@ -245,9 +245,12 @@ class CategoryShow extends Component
             ? Category::query()->threadDestinations()->get()
             : [];
 
+        $descendants = CategoryAccess::getFilteredDescendantsFor($user, $this->category->id, includeSelf: false);
+
         return ViewFactory::make('forum::pages.category.show', [
             'category' => $this->category,
             'threads' => $threads,
+            'descendants' => $descendants,
             'privateAncestor' => $privateAncestor,
             'selectableThreadIds' => $selectableThreadIds,
             'threadDestinationCategories' => $threadDestinationCategories,

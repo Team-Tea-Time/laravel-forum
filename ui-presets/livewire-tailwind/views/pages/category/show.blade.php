@@ -24,7 +24,7 @@
         @endcan
     </div>
 
-    @foreach ($category->descendants as $child)
+    @foreach ($descendants as $child)
         <livewire:forum.components.category.card :category="$child" :key="$child->id" />
     @endforeach
 
