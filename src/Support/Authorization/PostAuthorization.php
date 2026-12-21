@@ -15,22 +15,29 @@ class PostAuthorization
 {
     public static function approve(User $user, Post $post): bool
     {
-        return $user->can('approvePosts') && $user->can('approvePosts', $post->thread);
+        return $post->isAccessibleTo($user)
+            && $user->can('approvePosts')
+            && $user->can('approvePosts', $post->thread);
     }
 
     public static function edit(User $user, Post $post): bool
     {
-        return $user->can('edit', $post);
+        return $post->isAccessibleTo($user) && $user->can('edit', $post);
     }
 
     public static function delete(User $user, Post $post): bool
     {
-        return $post->sequence > 1 && $user->can('deletePosts', $post->thread) && $user->can('delete', $post);
+        return $post->sequence > 1
+            && $post->isAccessibleTo($user)
+            && $user->can('deletePosts', $post->thread)
+            && $user->can('delete', $post);
     }
 
     public static function restore(User $user, Post $post): bool
     {
-        return $user->can('restorePosts', $post->thread) && $user->can('restore', $post);
+        return $post->isAccessibleTo($user)
+            && $user->can('restorePosts', $post->thread)
+            && $user->can('restore', $post);
     }
 
     public static function bulkApprove(User $user, array $postIds): bool
@@ -84,10 +91,11 @@ class PostAuthorization
 
     public static function bulkRestore(User $user, array $postIds): bool
     {
-        $posts = Post::whereIn('id', $postIds)->onlyTrashed()->get();
+        $posts = Post::whereIn('id', $postIds)->with(['thread', 'thread.category'])->onlyTrashed()->get();
 
         foreach ($posts as $post) {
-            if (!($user->can('restorePosts', $post->thread) && $user->can('restore', $post))) {
+            if (!$post->isAccessibleTo($user)
+                || !($user->can('restorePosts', $post->thread) && $user->can('restore', $post))) {
                 return false;
             }
         }

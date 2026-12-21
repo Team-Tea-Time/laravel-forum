@@ -14,17 +14,23 @@ class ThreadAuthorization
 {
     public static function approve(User $user, Thread $thread): bool
     {
-        return $user->can('approveThreads') && $user->can('approveThreads', $thread->category);
+        return $thread->isAccessibleTo($user)
+            && $user->can('approveThreads')
+            && $user->can('approveThreads', $thread->category);
     }
 
     public static function delete(User $user, Thread $thread): bool
     {
-        return $user->can('deleteThreads', $thread->category) && $user->can('delete', $thread);
+        return $thread->isAccessibleTo($user)
+            && $user->can('deleteThreads', $thread->category)
+            && $user->can('delete', $thread);
     }
 
     public static function restore(User $user, Thread $thread): bool
     {
-        return $user->can('restoreThreads', $thread->category) && $user->can('restore', $thread);
+        return $thread->isAccessibleTo($user)
+            && $user->can('restoreThreads', $thread->category)
+            && $user->can('restore', $thread);
     }
 
     public static function reply(User $user, Thread $thread): bool
@@ -42,7 +48,7 @@ class ThreadAuthorization
 
     public static function rename(User $user, Thread $thread): bool
     {
-        return $user->can('rename', $thread);
+        return $thread->isAccessibleTo($user) && $user->can('rename', $thread);
     }
 
     public static function bulkMove(User $user, Collection $sourceCategories, Category $destinationCategory): bool
@@ -152,9 +158,10 @@ class ThreadAuthorization
             return false;
         }
 
-        $threads = Thread::whereIn('id', $threadIds)->get();
+        $threads = Thread::whereIn('id', $threadIds)->with('category')->get();
         foreach ($threads as $thread) {
-            if (!($user->can('restoreThreads', $thread->category) && $user->can('restore', $thread))) {
+            if (!$thread->isAccessibleTo($user)
+                || !($user->can('restoreThreads', $thread->category) && $user->can('restore', $thread))) {
                 return false;
             }
         }
