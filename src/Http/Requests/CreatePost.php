@@ -25,7 +25,16 @@ class CreatePost extends FormRequest implements FulfillableRequestInterface
     public function fulfill()
     {
         $thread = $this->route('thread');
-        $parent = $this->has('post') ? $thread->posts->find($this->input('post')) : null;
+        $parent = null;
+        $postId = $this->validated()['post'] ?? null;
+
+        if ($postId !== null) {
+            $parent = $thread->posts()->find($postId);
+
+            if ($parent !== null && !$parent->isAccessibleTo($this->user())) {
+                $parent = null;
+            }
+        }
 
         $action = new Action($thread, $parent, $this->user(), $this->validated()['content']);
         $post = $action->execute();

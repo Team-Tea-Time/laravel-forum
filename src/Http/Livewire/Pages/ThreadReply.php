@@ -36,8 +36,14 @@ class ThreadReply extends Component
             abort(404);
         }
 
-        if ($request->input('parent_id')) {
-            $this->parent = $this->thread->posts()->find($request->input('parent_id'));
+        $parentId = $request->validate(['parent_id' => ['sometimes', 'integer']])['parent_id'] ?? null;
+
+        if ($parentId !== null) {
+            $parent = $this->thread->posts()->find($parentId);
+
+            if ($parent !== null && $parent->isAccessibleTo($request->user())) {
+                $this->parent = $parent;
+            }
         }
 
         UserCreatingPost::dispatch($request->user(), $this->thread);

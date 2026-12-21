@@ -15,6 +15,7 @@ use TeamTeaTime\Forum\Http\Requests\RestorePost;
 use TeamTeaTime\Forum\Http\Requests\EditPost;
 use TeamTeaTime\Forum\Models\Post;
 use TeamTeaTime\Forum\Support\Access\CategoryAccess;
+use TeamTeaTime\Forum\Support\Authorization\ThreadAuthorization;
 use TeamTeaTime\Forum\Support\Frontend\Forum;
 
 class PostController extends BaseController
@@ -41,11 +42,22 @@ class PostController extends BaseController
     {
         $thread = $request->route('thread');
 
-        $this->authorize('reply', $thread);
+        if ($request->user() === null || !ThreadAuthorization::reply($request->user(), $thread)) {
+            abort(403);
+        }
 
         UserCreatingPost::dispatch($request->user(), $thread);
 
-        $post = $request->has('post_id') ? $thread->posts->find($request->input('post_id')) : null;
+        $post = null;
+        $postId = $request->validate(['post_id' => ['sometimes', 'integer']])['post_id'] ?? null;
+
+        if ($postId !== null) {
+            $post = $thread->posts()->find($postId);
+
+            if ($post !== null && !$post->isAccessibleTo($request->user())) {
+                $post = null;
+            }
+        }
 
         if ($post !== null) {
             $post->load(['author', 'thread']);
@@ -58,7 +70,9 @@ class PostController extends BaseController
     {
         $thread = $request->route('thread');
 
-        $this->authorize('reply', $thread);
+        if ($request->user() === null || !ThreadAuthorization::reply($request->user(), $thread)) {
+            abort(403);
+        }
 
         $post = $request->fulfill();
 

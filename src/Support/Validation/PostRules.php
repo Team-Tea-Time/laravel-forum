@@ -8,6 +8,7 @@ class PostRules
     {
         return [
             'content' => ['required', 'string', 'min:'.config('forum.general.validation.content_min')],
+            'post' => ['sometimes', 'integer'],
         ];
     }
 
