@@ -74,7 +74,7 @@ class ThreadAuthorization
             return false;
         }
 
-        $threads = Thread::whereIn('id', $threadIds)->with('category')->get();
+        $threads = Thread::whereIn('id', $threadIds)->with('category')->withTrashed()->get();
         $accessibleCategoryIds = CategoryAccess::getFilteredIdsFor($user);
 
         foreach ($threads as $thread) {
@@ -91,7 +91,13 @@ class ThreadAuthorization
 
     public static function bulkDelete(User $user, array $threadIds): bool
     {
-        $threads = Thread::whereIn('id', $threadIds)->with('category')->get();
+        $query = Thread::whereIn('id', $threadIds);
+
+        if ($user->can('viewTrashedThreads')) {
+            $query = $query->withTrashed();
+        }
+
+        $threads = $query->with('category')->get();
         $accessibleCategoryIds = CategoryAccess::getFilteredIdsFor($user);
 
         foreach ($threads as $thread) {
@@ -158,7 +164,7 @@ class ThreadAuthorization
             return false;
         }
 
-        $threads = Thread::whereIn('id', $threadIds)->with('category')->get();
+        $threads = Thread::whereIn('id', $threadIds)->with('category')->onlyTrashed()->get();
         foreach ($threads as $thread) {
             if (!$thread->isAccessibleTo($user)
                 || !($user->can('restoreThreads', $thread->category) && $user->can('restore', $thread))) {
